@@ -40,20 +40,22 @@ def add_student(name:str,age:int,course:str,db:Session=Depends(get_db)):
 
 # UPDATE STUDENT
 @app.put("/students/{student_id}")
-def update_student(student_id,name,age,course,db:Session = Depends(get_db)):
+def update_student(student_id:int,name:str,age:int,course:str,db:Session = Depends(get_db)):
     student = db.query(Student).filter(Student.id == student_id).first()
     student.name = name
     student.age = age
     student.course = course
     db.commit()
+    db.refresh(student)
     return student
 
 # DELETE STUDENT DATA
 @app.delete("/students/{student_id}")
-def delete_student_data(student_id,db:Session = Depends(get_db)):
+def delete_student_data(student_id:int,db:Session = Depends(get_db)):
     student = db.query(Student).filter(Student.id == student_id).first()
     db.delete(student)
     db.commit()
+    db.refresh(student)
     return {"message":"student data deleted successfully"}
 
 # PROFESSOR
@@ -70,17 +72,19 @@ def add_professor(name:str,subject:str,email:str,db:Session=Depends(get_db)):
     return professor
 
 @app.put("/professor/{professor_id}")
-def update_professor(professor_id,name,subject,email,db:Session = Depends(get_db)):
+def update_professor(professor_id : int,name:str,subject:str,email:str,db:Session = Depends(get_db)):
     professor = db.query(Professor).filter(Professor.pid == professor_id).first()
     professor.pname = name
     professor.psubject = subject
     professor.pemail = email
     db.commit()
+    db.refresh(professor)
     return professor
 
 @app.delete("professor/{professor_id}")
-def delete_professor_data(professor_id,db : Session = Depends(get_db)):
+def delete_professor_data(professor_id : int,db : Session = Depends(get_db)):
     professor = db.query(Professor).filter(Professor.pid == professor_id).first()
     db.delete(professor)
     db.commit()
+    db.refresh()
     return {"message":"Professor data deleted Successfully"}
